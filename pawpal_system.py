@@ -5,8 +5,26 @@ organizes tasks across all of an owner's pets.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field, replace
 from datetime import date, time, timedelta
+
+# File where the owner's pets and tasks are saved so they survive between runs.
+DATA_FILE = "data.json"
+
+# Sort rank for each priority label: lower number = more urgent, so it sorts first.
+# Unknown values fall back to just-below-low so they never crash the sort.
+PRIORITY_RANK = {"high": 0, "medium": 1, "low": 2}
+
+
+def _priority_rank(priority: str) -> int:
+    """Map a priority label to a sort rank (high=0 sorts first)."""
+    return PRIORITY_RANK.get(priority, len(PRIORITY_RANK))
+
+
+def _minutes_to_time(minutes: int) -> time:
+    """Convert minutes-since-midnight back into a datetime.time."""
+    return time(hour=minutes // 60, minute=minutes % 60)
 
 
 @dataclass
@@ -56,6 +74,40 @@ class Task:
         )
         self.pet.add_task(next_instance)
 
+   
+    def to_dict(self) -> dict:
+        """Serialize this task to a JSON-friendly dict.
+
+        The ``pet`` back-reference is intentionally omitted: Pet -> Task ->
+        Pet would be an infinite loop that ``json.dump`` cannot serialize.
+        The link is restored on load by ``Pet.from_dict``, which re-attaches every task through ``add_task``. ``time`` and ``due_date`` are stored as ISO strings because JSON has no native date/time type.
+        """
+        return {
+            "description": self.description,
+            "time": self.time.strftime("%H:%M"),
+            "duration": self.duration,
+            "priority": self.priority,
+            "frequency": self.frequency,
+            "completed": self.completed,
+            "due_date": self.due_date.isoformat(),
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Task":
+        """Rebuild a Task from a dict produced by ``to_dict``.
+
+        ``.get(...)`` defaults keep old save files loadable even if they were written before a field existed.
+        """
+        return cls(
+            description=data["description"],
+            time=time.fromisoformat(data["time"]),
+            duration=data.get("duration", 30),
+            priority=data.get("priority", "medium"),
+            frequency=data.get("frequency", "daily"),
+            completed=data.get("completed", False),
+            due_date=date.fromisoformat(data["due_date"]),
+        )
+
 
 
 @dataclass
@@ -75,6 +127,23 @@ class Pet:
         """Return this pet's tasks."""
         return list(self.tasks)
 
+    
+    def to_dict(self) -> dict:
+        """Serialize this pet and all of its tasks to a JSON-friendly dict."""
+        return {
+            "name": self.name,
+            "species": self.species,
+            "tasks": [task.to_dict() for task in self.tasks],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Pet":
+        """Rebuild a Pet from a dict, re-attaching each task's back-reference."""
+        pet = cls(name=data["name"], species=data["species"])
+        for task_data in data.get("tasks", []):
+            pet.add_task(Task.from_dict(task_data))  # add_task restores task.pet
+        return pet
+
 
 @dataclass
 class Owner:
@@ -90,6 +159,66 @@ class Owner:
     def get_all_tasks(self) -> list[Task]:
         """Flatten and return tasks across all pets."""
         return [task for pet in self.pets for task in pet.tasks]
+
+    
+    def to_dict(self) -> dict:
+        """Serialize the whole owner -> pets -> tasks tree to a dict."""
+        return {
+            "name": self.name,
+            "pets": [pet.to_dict() for pet in self.pets],
+        }
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Owner":
+        """Rebuild an Owner (and its pets and tasks) from a dict."""
+        owner = cls(name=data["name"])
+        for pet_data in data.get("pets", []):
+            owner.add_pet(Pet.from_dict(pet_data))
+        return owner
+
+    def save_to_json(self, path: str = DATA_FILE) -> None:
+        """Write this owner and everything under it to a JSON file.
+
+        Overwrites the file each time so it always mirrors current state.
+        """
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(self.to_dict(), f, indent=2)
+
+    @classmethod
+    def load_from_json(cls, path: str = DATA_FILE) -> "Owner":
+        """Load an owner previously written by ``save_to_json``.
+
+        Raises ``FileNotFoundError`` if no save file exists yet, so the caller
+        can decide to start fresh (the Streamlit app catches this on first run
+        and creates a new empty owner).
+        """
+        with open(path, "r", encoding="utf-8") as f:
+            return cls.from_dict(json.load(f))
+
+
+def save_owners(owners: list[Owner], path: str = DATA_FILE) -> None:
+    """Write a list of owners (each with their pets and tasks) to a JSON file."""
+    data = {"owners": [owner.to_dict() for owner in owners]}
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+
+
+def load_owners(path: str = DATA_FILE) -> list[Owner]:
+    """Load a list of owners from a JSON file.
+
+    Accepts the multi-user format ``{"owners": [...]}`` and also the older
+    single-owner format ``{"name": ..., "pets": [...]}`` so existing save files
+    keep working. Raises ``FileNotFoundError`` if the file does not exist yet.
+    """
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    if isinstance(data, dict) and "owners" in data:
+        return [Owner.from_dict(item) for item in data["owners"]]
+    if isinstance(data, dict) and "name" in data:
+        return [Owner.from_dict(data)]  # migrate a legacy single-owner file
+    if isinstance(data, list):
+        return [Owner.from_dict(item) for item in data]
+    return []
 
 
 class Scheduler:
@@ -112,6 +241,109 @@ class Scheduler:
         return sorted(
             self.owner.get_all_tasks(), key=lambda t: (t.due_date, t.time)
         )
+
+    def sort_by_priority(self) -> list[Task]:
+        """Return all tasks ordered by day, then priority, then time.
+
+        Within a single day, high-priority tasks come first, then medium, then
+        low; ties inside a priority level fall back to clock time. Days are kept
+        in calendar order first so the result still reads as a real daily plan
+        (a high-priority task next week never jumps ahead of today's tasks).
+        """
+        return sorted(
+            self.owner.get_all_tasks(),
+            key=lambda t: (t.due_date, _priority_rank(t.priority), t.time),
+        )
+
+    def find_next_available_slot(
+        self,
+        duration: int,
+        day: date,
+        earliest: time = time(6, 0),
+        latest: time = time(22, 0),
+        ignore: Task | None = None,
+    ) -> time | None:
+        """Find the earliest start time on ``day`` that fits a ``duration``-minute
+        task without overlapping any existing task.
+
+        Greedy interval-gap scan: collect every task already scheduled that day
+        as a busy window, walk them in start order, and return the first gap
+        wide enough to hold ``duration`` minutes between ``earliest`` and
+        ``latest``. Returns ``None`` if the day is too full.
+
+        ``ignore`` excludes one task from the busy set — used when *rescheduling*
+        a task so it doesn't count itself as a conflict. This is the method the
+        AI agent calls to resolve conflicts it detects.
+        """
+        day_start = earliest.hour * 60 + earliest.minute
+        day_end = latest.hour * 60 + latest.minute
+
+        busy: list[tuple[int, int]] = []
+        for task in self.owner.get_all_tasks():
+            if task.due_date != day or task is ignore:
+                continue
+            start = task.time.hour * 60 + task.time.minute
+            busy.append((start, start + task.duration))
+        busy.sort()
+
+        cursor = day_start
+        for start, end in busy:
+            if start - cursor >= duration:
+                return _minutes_to_time(cursor)  # gap before this task is big enough
+            cursor = max(cursor, end)            # otherwise jump past it
+
+        if day_end - cursor >= duration:
+            return _minutes_to_time(cursor)      # room after the last task
+        return None                              # day is full
+
+    def find_available_slots(
+        self,
+        duration: int,
+        day: date,
+        count: int = 3,
+        earliest: time = time(6, 0),
+        latest: time = time(22, 0),
+        ignore: Task | None = None,
+        step_minutes: int = 60,
+    ) -> list[time]:
+        """Return up to ``count`` start times on ``day`` that each fit a
+        ``duration``-minute task without overlapping any existing task.
+
+        Works out the free gaps around the day's existing tasks, then offers
+        candidate start times inside those gaps spaced ``step_minutes`` apart.
+        Used to give the owner a few options to choose from when resolving a
+        conflict. Returns an empty list if the day has no room.
+        """
+        day_start = earliest.hour * 60 + earliest.minute
+        day_end = latest.hour * 60 + latest.minute
+
+        busy: list[tuple[int, int]] = []
+        for task in self.owner.get_all_tasks():
+            if task.due_date != day or task is ignore:
+                continue
+            start = task.time.hour * 60 + task.time.minute
+            busy.append((start, start + task.duration))
+        busy.sort()
+
+        # Build the list of free (start, end) windows between the busy blocks.
+        free: list[tuple[int, int]] = []
+        cursor = day_start
+        for start, end in busy:
+            if start > cursor:
+                free.append((cursor, start))
+            cursor = max(cursor, end)
+        if cursor < day_end:
+            free.append((cursor, day_end))
+
+        slots: list[time] = []
+        for window_start, window_end in free:
+            offer = window_start
+            while offer + duration <= window_end and len(slots) < count:
+                slots.append(_minutes_to_time(offer))
+                offer += step_minutes
+            if len(slots) >= count:
+                break
+        return slots
 
     def filter_tasks(
         self,

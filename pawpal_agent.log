@@ -1,0 +1,49 @@
+2026-07-28 17:01:41,061 [INFO] === New request: 'Walk Rex at 8am for 30 minutes, feed Rex at 8:10, and take Milo to the vet tomorrow at 2pm' (base_day=2026-07-28) ===
+2026-07-28 17:01:47,965 [INFO] Gemini raw plan: [{'pet': 'Rex', 'species': 'dog', 'description': 'Walk Rex', 'time': '08:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}, {'pet': 'Rex', 'species': 'dog', 'description': 'Feed Rex', 'time': '08:10', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}, {'pet': 'Milo', 'species': 'cat', 'description': 'Take Milo to the vet', 'time': '14:00', 'duration': 30, 'priority': 'high', 'frequency': 'once', 'day_offset': 1}]
+2026-07-28 17:01:47,966 [INFO] Planned 3 task(s) via Gemini.
+2026-07-28 17:01:47,974 [INFO] Created new pet 'Rex' (dog).
+2026-07-28 17:01:47,974 [INFO] Created 'Walk Rex' for Rex at 08:00 (medium, 30 min).
+2026-07-28 17:01:47,974 [INFO] Created 'Feed Rex' for Rex at 08:10 (medium, 30 min).
+2026-07-28 17:01:47,974 [INFO] Created new pet 'Milo' (cat).
+2026-07-28 17:01:47,974 [INFO] Created 'Take Milo to the vet' for Milo at 14:00 (high, 30 min).
+2026-07-28 17:01:47,975 [INFO] Resolved conflict: moved Rex's 'Feed Rex' from 08:10 to 06:00 (kept Rex's 'Walk Rex' at 08:00).
+2026-07-28 17:01:47,975 [INFO] Done. created=3 reschedules=1 remaining_conflicts=0
+2026-07-28 17:11:40,915 [INFO] === New request: 'create a new task for a dog named Max, and Max need to visit the vet tomorrow from 1pm to 2:30pm' (base_day=2026-07-28) ===
+2026-07-28 17:11:44,398 [INFO] Gemini raw plan: [{'pet': 'Max', 'species': 'dog', 'description': 'Vet visit', 'time': '13:00', 'duration': 90, 'priority': 'medium', 'frequency': 'once', 'day_offset': 1}]
+2026-07-28 17:11:44,398 [INFO] Planned 1 task(s) via Gemini.
+2026-07-28 17:11:44,399 [INFO] Created new pet 'Max' (dog).
+2026-07-28 17:11:44,399 [INFO] Created 'Vet visit' for Max at 13:00 (medium, 90 min).
+2026-07-28 17:11:44,399 [INFO] Done. created=1 reschedules=0 remaining_conflicts=0
+2026-07-28 17:21:34,794 [INFO] === New request: 'feed Mochi at 8:45 am' (base_day=2026-07-28) ===
+2026-07-28 17:21:45,794 [INFO] Gemini raw plan: [{'pet': 'Mochi', 'species': 'cat', 'description': 'Feed', 'time': '08:45', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-07-28 17:21:45,794 [INFO] Planned 1 task(s) via Gemini.
+2026-07-28 17:21:45,795 [INFO] Created 'Feed' for Mochi at 08:45 (medium, 30 min).
+2026-07-28 17:21:45,795 [INFO] Done. created=1 reschedules=0 remaining_conflicts=0
+2026-07-28 17:23:19,872 [INFO] === New request: 'feed Mochi at 8:15 am' (base_day=2026-07-28) ===
+2026-07-28 17:23:24,284 [INFO] Gemini raw plan: [{'pet': 'Mochi', 'species': 'cat', 'description': 'Feed', 'time': '08:15', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-07-28 17:23:24,284 [INFO] Planned 1 task(s) via Gemini.
+2026-07-28 17:23:24,284 [INFO] Created 'Feed' for Mochi at 08:15 (medium, 30 min).
+2026-07-28 17:23:24,285 [INFO] Resolved conflict: moved Mochi's 'Feed' from 08:15 to 06:00 (kept Mochi's 'Morning walk' at 08:00).
+2026-07-28 17:23:24,285 [INFO] Done. created=1 reschedules=1 remaining_conflicts=0
+2026-07-28 17:46:04,527 [INFO] === New request: 'feed Max at 1:30 pm' (base_day=2026-07-28) ===
+2026-07-28 17:46:07,079 [INFO] Gemini raw plan: [{'pet': 'Max', 'species': 'dog', 'description': 'Feed Max', 'time': '13:30', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-07-28 17:46:07,079 [INFO] Planned 1 task(s) via Gemini.
+2026-07-28 17:46:07,080 [INFO] Created 'Feed Max' for Max at 13:30 (medium, 30 min).
+2026-07-28 17:46:07,080 [INFO] Created 1 task(s).
+2026-07-28 18:21:59,662 [INFO] === New request: 'I want to have Max get feeded tomorrow at 1:45pm' (base_day=2026-07-28) ===
+2026-07-28 18:22:03,145 [INFO] Gemini raw plan: [{'pet': 'Max', 'species': 'dog', 'description': 'Feed Max', 'time': '13:45', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 1}]
+2026-07-28 18:22:03,146 [INFO] Planned 1 task(s) via Gemini.
+2026-07-28 18:22:03,147 [INFO] Created 'Feed Max' for Max at 13:45 (medium, 30 min).
+2026-07-28 18:22:03,147 [INFO] Created 1 task(s).
+2026-07-28 18:23:30,654 [INFO] === New request: 'I want to move Feed Max to 2pm tomorrow' (base_day=2026-07-28) ===
+2026-07-28 18:23:33,933 [INFO] Gemini raw plan: [{'pet': 'Max', 'species': 'dog', 'description': 'Feed Max', 'time': '14:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 1}]
+2026-07-28 18:23:33,933 [INFO] Planned 1 task(s) via Gemini.
+2026-07-28 18:23:33,933 [INFO] Created 'Feed Max' for Max at 14:00 (medium, 30 min).
+2026-07-28 18:23:33,933 [INFO] Created 1 task(s).
+2026-07-28 18:40:15,238 [INFO] Moved Max's 'Feed Max' from 13:45 to 16:00.
+2026-07-28 18:42:42,804 [INFO] === New request: 'change the pet name Max to Rex' (base_day=2026-07-28) ===
+2026-07-28 18:42:44,540 [INFO] Gemini raw plan: []
+2026-07-28 18:42:44,540 [INFO] Gemini returned no tasks; falling back to rules.
+2026-07-28 18:42:44,542 [INFO] Planned 1 task(s) via rule-based fallback.
+2026-07-28 18:42:44,542 [INFO] Created 'Change Pet Name Rex' for Max at 09:00 (medium, 30 min).
+2026-07-28 18:42:44,542 [INFO] Created 1 task(s).

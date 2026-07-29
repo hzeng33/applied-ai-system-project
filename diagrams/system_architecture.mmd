@@ -1,0 +1,60 @@
+%% PawPal+ — System Architecture (AI agentic workflow)
+%% Shows the main components, how data flows (input -> process -> output),
+%% and where humans and tests check the AI's results.
+%% Render at https://mermaid.live or with the Mermaid CLI.
+flowchart TD
+    subgraph input[" INPUT "]
+        U["Pet owner"]
+        NL["Natural-language request<br/>e.g. 'Walk Rex at 8am, vet for Milo tomorrow 2pm'"]
+        FORM["Streamlit forms<br/>(owner / pets / tasks)"]
+    end
+
+    subgraph agent["PawPal AGENT  — agentic workflow"]
+        PLAN["1. PLAN<br/>Gemini LLM turns the request<br/>into structured tasks"]
+        KEY{"API key<br/>available?"}
+        RULES["Rule-based parser<br/>(offline fallback)"]
+        ACT["2. ACT<br/>create Pets and Tasks"]
+        CHECK["3. CHECK<br/>find_conflicts()"]
+        FIX["4. FIX<br/>find_next_available_slot()<br/>reschedule lower-priority task"]
+    end
+
+    subgraph core["SCHEDULER + DATA MODEL"]
+        SCHED["Scheduler<br/>sort_by_time / sort_by_priority<br/>filter_tasks / expand_recurring"]
+        MODEL["Owner -> Pet -> Task"]
+        STORE[("data.json<br/>persistence")]
+    end
+
+    subgraph out[" OUTPUT "]
+        PLANVIEW["Conflict-free daily plan<br/>(Streamlit UI / CLI table)"]
+        LOG["pawpal_agent.log<br/>(action log)"]
+    end
+
+    subgraph verify["HUMAN &amp; TESTING CHECKS"]
+        HUMAN["Owner reviews the plan,<br/>approves moves, ticks 'done'"]
+        TESTS["pytest suite<br/>tests/test_pawpal.py"]
+    end
+
+    U --> NL --> PLAN
+    U --> FORM --> MODEL
+
+    PLAN --> KEY
+    KEY -- yes --> ACT
+    KEY -- no --> RULES --> ACT
+
+    ACT --> MODEL
+    ACT --> CHECK
+    CHECK -- "conflicts found" --> FIX
+    FIX --> CHECK
+    CHECK -- "schedule clear" --> PLANVIEW
+
+    SCHED <--> MODEL
+    CHECK -. uses .-> SCHED
+    FIX -. uses .-> SCHED
+    MODEL <--> STORE
+
+    PLANVIEW --> HUMAN
+    HUMAN -- "edits / approval" --> MODEL
+    agent --> LOG
+
+    TESTS -. validate .-> SCHED
+    TESTS -. validate .-> agent
