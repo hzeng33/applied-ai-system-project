@@ -1,196 +1,204 @@
-# PawPal+ (Module 2 Project)
+# 🐾 AI Pawpal
 
-You are building **PawPal+**, a Streamlit app that helps a pet owner plan care tasks for their pet.
+A smart pet care planning assistant. You describe what your pets need in plain English, and AI Pawpal turns that into a real daily schedule, watches for time clashes, and asks you how to fix them before it changes anything.
 
-## Scenario
+## The original project
 
-A busy pet owner needs help staying consistent with pet care. They want an assistant that can:
+This project began as **PawPal+**, a Streamlit app for planning pet care. Its original goal was to help a busy pet owner stay consistent with care by tracking tasks (walks, feeding, medication, grooming, and so on) for every pet, then producing a clear daily plan that respected time and priority. That version already had a clean object model of `Owner`, `Pet`, and `Task`, a `Scheduler` that could sort, filter, expand recurring tasks, and flag conflicts, plus a test suite covering the core scheduling behavior.
 
-- Track pet care tasks (walks, feeding, meds, enrichment, grooming, etc.)
-- Consider constraints (time available, priority, owner preferences)
-- Produce a daily plan and explain why it chose that plan
+AI Pawpal is the final evolution of that project. It keeps everything PawPal+ could do and adds an AI agent on top that reads plain English, plans the work, and resolves scheduling conflicts with the owner in the loop.
 
-Your job is to design the system first (UML), then implement the logic in Python, then connect it to the Streamlit UI.
+## Title and summary
 
-## What you will build
+**AI Pawpal** is a pet care scheduler with two ways to work:
 
-Your final app should:
+* **Manual planner.** Add an owner, pets, and tasks through simple forms. Order the day by time or by priority, filter by pet or status, and see conflicts called out in plain language.
+* **AI agent.** Type a request like "Walk Rex at 8am for 30 min and take Milo to the vet tomorrow at 2pm," and the agent creates the tasks for you, then checks the result for overlaps.
 
-- Let a user enter basic owner + pet info
-- Let a user add/edit tasks (duration + priority at minimum)
-- Generate a daily schedule/plan based on constraints and priorities
-- Display the plan clearly (and ideally explain the reasoning)
-- Include tests for the most important scheduling behaviors
+It matters because pet care is easy to plan badly. Two dogs need walks at the same time, a vet visit collides with grooming, and a busy owner does not notice until the day falls apart. AI Pawpal catches those problems up front and, just as importantly, never silently rearranges your day. When it finds a clash it explains it and lets you decide.
 
-## ✨ Features
+## Architecture overview
 
-PawPal+ layers real scheduling algorithms on top of a simple `Owner → Pet → Task` model:
+The system diagram lives at [diagrams/system_architecture.mmd](diagrams/system_architecture.mmd) and the class model at [diagrams/uml_final.png](diagrams/uml_final.png). Here is how the pieces fit together.
 
-- **Time-ordered planning** — `Scheduler.sort_by_time()` merges tasks from every pet and orders them by due date, then clock time, so the whole household's day reads top-to-bottom.
-- **Filtering by pet and status** — `Scheduler.filter_tasks()` narrows the view to a single pet, to pending vs. completed tasks, or any combination.
-- **Conflict warnings with severity** — `Scheduler.find_conflicts()` detects overlapping time windows and classifies them: a **same-pet** overlap is a hard conflict (one pet can't be in two places), while a **cross-pet** overlap is an owner double-booking.
-- **Recurring tasks** — `Scheduler.expand_recurring()` projects `daily`, `weekly`, and `once` tasks across a date horizon, and `Task.mark_complete()` auto-enqueues the next occurrence when a recurring task is finished.
-- **Interactive Streamlit UI** — add an owner, pets, and tasks; filter the plan; and generate a schedule with color-coded conflict callouts (🔴 impossible for one pet, 🟡 you're double-booked, ✅ all clear).
+Input arrives two ways: a plain English message to the agent, or the Streamlit forms in the manual planner. From there the flow splits into four layers.
 
-## 🏗️ System Architecture
+1. **The agent (agentic workflow).** The agent runs a four stage loop. It **plans** by turning the request into structured task specs, it **acts** by creating the pets and tasks, it **checks** the schedule for overlaps, and it surfaces any conflict for the owner to fix. For planning it uses Google Gemini when an API key is present, and it falls back to a local parser built on regular expressions when no key is available, so the app still works fully offline.
 
-The final class model — `Owner` composes `Pet`s, each `Pet` composes its `Task`s (with a
-back-reference), and the `Scheduler` plans over one `Owner`'s full task set:
+2. **The scheduler and data model.** Underneath the agent sits the same core that powered PawPal+. `Owner` holds `Pet` objects, each `Pet` holds its `Task` objects, and a `Scheduler` plans over one owner's whole task set. The scheduler is where the real logic lives: sorting by time or priority, filtering, expanding recurring tasks across a date window, finding conflicts, and finding open slots to move a task into.
 
-![PawPal+ UML class diagram](diagrams/uml_final.png)
+3. **Persistence.** Everything is written to `data.json`, so pets and tasks survive a restart. The loader accepts both the current multi owner format and the older single owner format, so older save files keep working.
 
-The Mermaid source lives at [`diagrams/uml_final.mmd`](diagrams/uml_final.mmd).
+4. **Output and review.** The plan renders as a Streamlit table or a CLI table, and every action the agent takes is written to `pawpal_agent.log`. A human reviews the plan, approves any moves, and ticks tasks as done. The pytest suite validates both the scheduler and the agent.
 
-## Getting started
+The key design point in the diagram is the loop between **check** and the owner. The agent detects a conflict, proposes a few open time slots, and waits. The owner picks one, and only then does the task move. The AI never changes your schedule on its own.
 
-### Setup
+## Setup instructions
 
-```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
+You need Python 3.10 or newer.
 
-### Suggested workflow
+1. **Create and activate a virtual environment.**
 
-1. Read the scenario carefully and identify requirements and edge cases.
-2. Draft a UML diagram (classes, attributes, methods, relationships).
-3. Convert UML into Python class stubs (no logic yet).
-4. Implement scheduling logic in small increments.
-5. Add tests to verify key behaviors.
-6. Connect your logic to the Streamlit UI in `app.py`.
-7. Refine UML so it matches what you actually built.
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate        # Windows
+   # source .venv/bin/activate    # macOS or Linux
+   ```
 
-## 🖥️ Sample Output
+2. **Install the dependencies.**
 
-### A sample of the app's CLI:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-Running `python main.py` merges both pets' tasks into one time-ordered plan (a fuller
-run, including conflicts and recurrence, is in the [Demo Walkthrough](#-demo-walkthrough) below):
+3. **(Optional) Add a Gemini API key for smarter language understanding.** Create a file named `.env` in the project root:
 
-```
-All tasks for Alex, sorted by time:
-  07:30 — Feed (10 min) [priority: high]
-  08:00 — Morning walk (30 min) [priority: high]
-  08:15 — Fetch training (20 min) [priority: medium]
-  12:30 — Midday brush (15 min) [priority: low]
-  14:00 — Vet visit (60 min) [priority: high] (done)
-  14:30 — Grooming (45 min) [priority: medium]
-  18:00 — Evening walk (30 min) [priority: medium]
-```
+   ```
+   GEMINI_API_KEY=your_key_here
+   # GEMINI_MODEL=gemini-flash-latest   # optional, this is the default
+   ```
 
-## 🧪 Testing PawPal+
+   If you skip this step the agent runs in offline mode using its built in parser. Everything still works; the language understanding is just simpler.
 
-Run the full test suite from the project root:
+4. **Run the app.**
 
-```bash
-python -m pytest
-```
+   ```bash
+   streamlit run app.py
+   ```
 
-The tests live in `tests/test_pawpal.py` and cover the core scheduling behaviors:
+   The browser opens with two tabs: **PawPal** (the manual planner) and **AI Agent** (the chat assistant).
 
-- **Task completion** — `mark_complete()` flips a task's `completed` status, and re-completing an already-done task is a no-op (no duplicate reschedule).
-- **Sorting correctness** — `sort_by_time()` orders tasks by due date then time (so tomorrow at 06:00 sorts after today at 18:00), is stable for identical times, and returns an empty list when there are no tasks.
-- **Recurrence logic** — completing a `daily` task spawns a new instance due the next day, `weekly` advances by seven days, and `once` never reschedules; `expand_recurring()` emits independent per-day copies that don't alias each other.
-- **Conflict detection** — `find_conflicts()` flags overlapping time windows, ignores back-to-back tasks and tasks on different days, and distinguishes same-pet clashes from cross-pet owner double-bookings.
-- **Filtering behavior** — `filter_tasks()` filters by pet name, by completion status (including the `completed=False` case), and returns an empty list for an unknown pet.
+5. **(Optional) Run the headless demo.** This exercises every scheduler feature with a sample owner and two pets, no browser needed:
 
-Terminal output of a successful test run:
+   ```bash
+   python main.py
+   ```
+
+6. **(Optional) Run the tests.**
+
+   ```bash
+   python -m pytest
+   ```
+
+## Sample interactions
+
+These examples use the AI Agent tab. Assume today is 2026-08-02.
+
+### Example 1: a request with a hidden conflict
+
+**You type:**
+
+> Walk Rex at 8am for 30 min, feed Rex at 8:10, and take Milo to the vet tomorrow at 2pm.
+
+**AI Pawpal replies:**
 
 ```
-============================= test session starts =============================
-platform win32 -- Python 3.13.13, pytest-9.1.1, pluggy-1.6.0
-rootdir: D:\ai110-module2show-pawpal
+Done! I added these tasks:
+- **Morning walk** for Rex at 08:00 (medium priority)
+- **Feed** for Rex at 08:10 (medium priority)
+- **Vet visit** for Milo at 14:00 on 2026-08-03 (medium priority)
+
+⚠️ I spotted a time conflict. See the options below to tell me how to fix it.
+```
+
+The agent then shows a conflict card:
+
+```
+⚠️ Time conflict. Rex's Feed (08:10) overlaps Rex's Morning walk (08:00).
+I'll keep Morning walk where it is. When should I move Feed to?
+
+Choose a new time:   [ 09:30 ]   [ 10:00 ]   [ 10:30 ]   [ Custom time… ]
+```
+
+Rex cannot be walked and fed in the same window, so the agent flags it and offers open slots instead of guessing.
+
+### Example 2: you resolve the conflict
+
+**You click:** `09:30`, then **Move it to this time.**
+
+**AI Pawpal replies:**
+
+```
+✅ Moved Rex's 'Feed' from 08:10 to 09:30.
+```
+
+The move is saved to `data.json` and logged, and the schedule is now clear.
+
+### Example 3: a clean multi pet plan
+
+**You type:**
+
+> Feed Mochi breakfast at 7am and give Mochi a 15 minute grooming at 9am, high priority.
+
+**AI Pawpal replies:**
+
+```
+Done! I added these tasks:
+- **Feed breakfast** for Mochi at 07:00 (high priority)
+- **Grooming** for Mochi at 09:00 (high priority)
+```
+
+No warning appears because the two tasks do not overlap. In the manual planner the same tasks show up under a green banner: "✅ No scheduling conflicts, this plan is clear to go."
+
+## Design decisions
+
+**Keep the proven core, add intelligence on top.** The `Owner`, `Pet`, `Task`, and `Scheduler` classes from PawPal+ were already tested and working, so the agent was built to call them rather than replace them. The agent creates real `Task` objects and asks the same `Scheduler` about conflicts and open slots. This kept the new code small and meant the existing tests still guarded the foundation.
+
+**Human in the loop, not full automation.** The earliest design had the agent auto move the lower priority task whenever it found a clash. That felt wrong: it is the owner's day, and a good move for one person is a bad move for another. The final design has the agent detect the conflict, propose a few open slots, and wait for the owner to choose. The trade off is one extra click, and it is worth it for trust.
+
+**A real fallback, not a hard dependency on the cloud.** Language understanding uses Gemini when a key is available, but the agent also ships with a local parser that reads times, durations, priorities, and recurrence out of the text. If the API key is missing or a call fails, the app quietly switches to the fallback and keeps working. The trade off is that the offline parser is simpler and can misread unusual phrasing, but the app is never fully broken by a network problem.
+
+**Fail safe parsing.** Both the LLM and the fallback can produce messy output, so every task spec is validated and clamped before it becomes a `Task`. Bad durations are pulled back into a sane range, unknown priorities default to medium, and an unparseable item is skipped and logged rather than crashing the run.
+
+**Persist everything, simply.** State is a single `data.json` file rewritten on every change. It is not a database, which means no concurrent multi user support, but for a single owner planning their pets it is easy to reason about, easy to inspect, and durable across restarts.
+
+## Reliability and evaluation
+
+AI Pawpal proves it works in three ways: a deterministic unit test suite, a reproducible reliability check on the agent, and full logging with safe fallbacks.
+
+### Automated unit tests
+
+The suite in [tests/test_pawpal.py](tests/test_pawpal.py) has 18 tests and they all pass:
+
+```
 collected 18 items
-
-tests\test_pawpal.py ..................                                  [100%]
-
-============================= 18 passed in 0.02s ==============================
+tests\test_pawpal.py ..................            [100%]
+18 passed in 0.03s
 ```
 
-## 📐 Smarter Scheduling
+They cover sorting by date then time, filtering by pet and by completion status, recurrence (a daily task spawns tomorrow's copy, a weekly task advances seven days, a once task never repeats), and conflict detection that tells a same pet clash apart from an owner double booking. Marking a task complete twice is a no op, which the tests pin down so a recurring task never duplicates itself.
 
-PawPal+ adds four algorithmic layers on top of the basic Owner/Pet/Task model. Each one is implemented as a method on the `Scheduler` class in `pawpal_system.py`, plus one small extension to `Task.mark_complete` that auto-reschedules recurring tasks.
+### Agent reliability check
 
-| Feature                    | Method(s)                                                                       | Notes                                                                                                                                                                                                          |
-| -------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sorting by time            | `Scheduler.sort_by_time()`                                                      | Sorts every task across all pets in chronological order using a lambda key on `task.time`.                                                                                                                     |
-| Filtering by pet or status | `Scheduler.filter_tasks(pet_name=None, completed=None)`                         | Filters by pet name, completion status, or both. No arguments returns everything.                                                                                                                              |
-| Conflict detection         | `Scheduler.find_conflicts()`                                                    | Detects overlapping time windows and distinguishes same-pet clashes from owner double-bookings. Returns warning strings; never raises.                                                                         |
-| Recurring tasks            | `Scheduler.expand_recurring(start_date, horizon_days)` + `Task.mark_complete()` | `expand_recurring` emits `(date, task)` pairs across a date window based on frequency (`daily`, `weekly`, `once`). `mark_complete` auto-adds the next instance via `timedelta` when a recurring task finishes. |
-
-Run `python main.py` to see all four features exercised against a demo owner with two pets.
-
-## 📸 Demo Walkthrough
-
-### What the UI lets you do
-
-The Streamlit app (`streamlit run app.py`) has three working areas:
-
-- **Owner & pet setup** — enter an owner name, then add one or more pets (name + species).
-- **Task entry** — for a chosen pet, pick a task from a list of common care activities (or choose **Custom…** to type your own), then set time, duration, and priority. Added tasks appear immediately in a per-pet table.
-- **Build Schedule** — filter by pet (or "All pets") and by status (All / Pending / Completed), then generate a single time-ordered plan with conflict warnings. Each row has an interactive **Done** checkbox: ticking it marks that task complete on the pet and persists across the session.
-
-### Example workflow
-
-1. Set the owner to **Jordan** and add a pet, **Mochi** (dog).
-2. Add a task: *Morning walk*, 08:00, 20 min, high priority.
-3. Add a second task: *Vet visit*, 08:10, 30 min, high priority — deliberately overlapping.
-4. Under **Build Schedule**, leave the filters on "All pets" / "All" and click **Generate schedule**.
-5. PawPal+ shows the two tasks ordered by time **and** a 🔴 warning that Mochi is booked twice at once — because one pet can't do both. Remove or move one task and the warning turns into a ✅ "clear to go" banner.
-
-### Key Scheduler behaviors on display
-
-- **Sorting** — tasks entered out of order (evening before morning) are reordered earliest-first via `sort_by_time()`.
-- **Filtering** — choosing a single pet or "Pending" only re-runs `filter_tasks()` before sorting.
-- **Conflict warnings** — same-pet overlaps render as `st.error` (🔴 impossible), cross-pet overlaps as `st.warning` (🟡 double-booked), and a clean plan as `st.success` (✅).
-- **Recurrence** — completing a `daily`/`weekly` task auto-schedules its next occurrence via `Task.mark_complete()`.
-
-### Sample CLI output
-
-The same logic runs headless. `python main.py` builds a demo owner (**Alex**) with two pets and exercises every Scheduler feature:
+The scheduler is deterministic, but the agent's language planning is not, so it gets its own evaluation. [evaluate_agent.py](evaluate_agent.py) runs the agent over a fixed set of inputs, including edge cases, and checks each result against a plain criterion. It forces the offline rule based parser (no API key, no network) so the run is reproducible and gives the same score every time:
 
 ```
-All tasks for Alex, sorted by time:
-  07:30 — Feed (10 min) [priority: high]
-  08:00 — Morning walk (30 min) [priority: high]
-  08:15 — Fetch training (20 min) [priority: medium]
-  12:30 — Midday brush (15 min) [priority: low]
-  14:00 — Vet visit (60 min) [priority: high] (done)
-  14:30 — Grooming (45 min) [priority: medium]
-  18:00 — Evening walk (30 min) [priority: medium]
-
-Only Rex's tasks:
-  18:00 — Evening walk (30 min) [priority: medium]
-  08:00 — Morning walk (30 min) [priority: high]
-  12:30 — Midday brush (15 min) [priority: low]
-  14:30 — Grooming (45 min) [priority: medium]
-  08:15 — Fetch training (20 min) [priority: medium]
-
-Pending tasks only:
-  18:00 — Evening walk (30 min) [priority: medium]
-  08:00 — Morning walk (30 min) [priority: high]
-  12:30 — Midday brush (15 min) [priority: low]
-  14:30 — Grooming (45 min) [priority: medium]
-  08:15 — Fetch training (20 min) [priority: medium]
-  07:30 — Feed (10 min) [priority: high]
-
-3-day plan starting today:
-  2026-07-04 18:00 — Evening walk (daily)
-  2026-07-04 08:00 — Morning walk (daily)
-  ... (daily tasks repeat for 2026-07-05 and 2026-07-06) ...
-  2026-07-04 14:00 — Vet visit (once)
-
-Scheduling conflicts:
-  WARNING: Rex has overlapping tasks — Morning walk at 08:00 and Fetch training at 08:15.
-  WARNING: owner double-booked — Milo's Vet visit at 14:00 overlaps with Rex's Grooming at 14:30.
-
-Rex's tasks after completing Morning walk (new instance should appear for tomorrow):
-  2026-07-04 08:00 — Morning walk [done]
-  ... (Rex's other tasks unchanged) ...
-  2026-07-05 08:00 — Morning walk [pending]
+python evaluate_agent.py
 ```
 
-> The two `WARNING` lines show both conflict types: a **same-pet** clash (Rex booked twice)
-> and a **cross-pet** owner double-booking (Milo's vet visit vs. Rex's grooming). The final
-> block shows recurrence — completing the 08:00 walk auto-creates tomorrow's instance.
+Latest results (offline rule based mode):
+
+| Test input | Evaluation criteria | Result |
+| --- | --- | --- |
+| "Walk Rex at 8am for 30 min, feed Rex at 8:10" | Creates 2 tasks and flags the same pet conflict | Pass |
+| "Groom Milo at 2pm and walk Rex at 2:15pm" | Creates 2 tasks and flags the cross pet double booking | Pass |
+| "Feed Rex" (no time given) | Defaults to 09:00 and does not crash | Pass |
+| "Give Rex medication at 8pm urgent" | Urgency word raises priority to high | Pass |
+| "" (empty input) | Creates no tasks and returns a helpful message | Pass |
+| "Walk Rex and Milo at 8am" | One 08:00 walk per pet | Fail: the parser splits on the word "and", so Milo becomes a blank task |
+
+**Summary: 5 of 6 offline checks passed.** The one failure is a known limit of the rule based fallback: it splits a request on the word "and", so "Rex and Milo" reads as two separate items instead of one walk for each pet. The Gemini path handles this correctly, which is why the agent prefers it when a key is present. All 18 unit tests pass alongside these checks, and every agent action is recorded to `pawpal_agent.log`.
+
+### Logging and error handling
+
+Every plan, task, pet, and reschedule the agent performs is written to `pawpal_agent.log` with a timestamp, so a failed or surprising run can be read back after the fact. The agent is built to degrade instead of crash: if the Gemini call fails it falls back to the rule based parser and logs why, an unparseable task spec is skipped and logged rather than stopping the run, and out of range values (a negative duration, an unknown priority) are clamped to safe defaults before a task is ever created.
+
+### What I learned
+
+Small, boring safety code around an AI model matters more than the prompt. Clamping values, defaulting unknown fields, skipping bad items, and testing the seams around the model rather than the model itself is what turned an unpredictable stage into a dependable one. The evaluation even caught a bug in my own test harness: passing an empty API key silently fell back to the live model, so an "offline" test was quietly online. Measuring the system honestly meant first making sure the measurement itself was honest.
+
+## Reflection
+
+Building AI Pawpal taught me that the interesting problem in an AI feature is usually not the AI. Getting a model to read "walk Rex at 8am" and produce a task was the quick part. The real work was everything around it: deciding when the AI is allowed to act on its own, what happens when it is wrong, and how the person stays in control. The best version of this app is the one that asks before it changes your day.
+
+A fuller responsible AI reflection, including how I collaborated with AI, one helpful and one flawed AI suggestion, and the system's limitations, is in [model_card.md](model_card.md).

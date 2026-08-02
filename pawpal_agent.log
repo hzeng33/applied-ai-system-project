@@ -47,3 +47,67 @@
 2026-07-28 18:42:44,542 [INFO] Planned 1 task(s) via rule-based fallback.
 2026-07-28 18:42:44,542 [INFO] Created 'Change Pet Name Rex' for Max at 09:00 (medium, 30 min).
 2026-07-28 18:42:44,542 [INFO] Created 1 task(s).
+2026-08-02 14:17:31,365 [INFO] === New request: 'Walk Rex at 8am for 30 min, feed Rex at 8:10' (base_day=2026-08-02) ===
+2026-08-02 14:17:40,179 [INFO] Gemini raw plan: [{'pet': 'Rex', 'species': 'dog', 'description': 'Walk Rex', 'time': '08:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}, {'pet': 'Rex', 'species': 'dog', 'description': 'Feed Rex', 'time': '08:10', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-02 14:17:40,180 [INFO] Planned 2 task(s) via Gemini.
+2026-08-02 14:17:40,180 [INFO] Created 'Walk Rex' for Rex at 08:00 (medium, 30 min).
+2026-08-02 14:17:40,180 [INFO] Created 'Feed Rex' for Rex at 08:10 (medium, 30 min).
+2026-08-02 14:17:40,180 [INFO] Created 2 task(s).
+2026-08-02 14:17:40,451 [INFO] === New request: 'Take Milo to the vet tomorrow at 2pm and groom Rex at 2:15pm' (base_day=2026-08-02) ===
+2026-08-02 14:17:50,103 [INFO] Gemini raw plan: [{'pet': 'Milo', 'species': 'cat', 'description': 'Vet visit', 'time': '14:00', 'duration': 30, 'priority': 'high', 'frequency': 'once', 'day_offset': 1}, {'pet': 'Rex', 'species': 'dog', 'description': 'Grooming', 'time': '14:15', 'duration': 30, 'priority': 'medium', 'frequency': 'once', 'day_offset': 1}]
+2026-08-02 14:17:50,103 [INFO] Planned 2 task(s) via Gemini.
+2026-08-02 14:17:50,103 [INFO] Created 'Vet visit' for Milo at 14:00 (high, 30 min).
+2026-08-02 14:17:50,103 [INFO] Created 'Grooming' for Rex at 14:15 (medium, 30 min).
+2026-08-02 14:17:50,103 [INFO] Created 2 task(s).
+2026-08-02 14:17:50,369 [INFO] === New request: 'Feed Rex' (base_day=2026-08-02) ===
+2026-08-02 14:17:52,834 [INFO] Gemini raw plan: [{'pet': 'Rex', 'species': 'dog', 'description': 'Feed Rex', 'time': '08:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-02 14:17:52,834 [INFO] Planned 1 task(s) via Gemini.
+2026-08-02 14:17:52,834 [INFO] Created 'Feed Rex' for Rex at 08:00 (medium, 30 min).
+2026-08-02 14:17:52,835 [INFO] Created 1 task(s).
+2026-08-02 14:17:53,096 [INFO] === New request: 'Give Rex medication at 8pm, it is urgent' (base_day=2026-08-02) ===
+2026-08-02 14:17:57,036 [INFO] Gemini raw plan: [{'pet': 'Rex', 'species': 'dog', 'description': 'Give medication', 'time': '20:00', 'duration': 30, 'priority': 'high', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-02 14:17:57,036 [INFO] Planned 1 task(s) via Gemini.
+2026-08-02 14:17:57,036 [INFO] Created 'Give medication' for Rex at 20:00 (high, 30 min).
+2026-08-02 14:17:57,036 [INFO] Created 1 task(s).
+2026-08-02 14:17:57,302 [INFO] === New request: '' (base_day=2026-08-02) ===
+2026-08-02 14:18:04,789 [INFO] Gemini raw plan: []
+2026-08-02 14:18:04,790 [INFO] Gemini returned no tasks; falling back to rules.
+2026-08-02 14:18:04,790 [INFO] Planned 0 task(s) via rule-based fallback.
+2026-08-02 14:18:04,790 [INFO] Created 0 task(s).
+2026-08-02 14:18:05,057 [INFO] === New request: 'asdfghjkl' (base_day=2026-08-02) ===
+2026-08-02 14:18:06,535 [INFO] Gemini raw plan: []
+2026-08-02 14:18:06,536 [INFO] Gemini returned no tasks; falling back to rules.
+2026-08-02 14:18:06,536 [INFO] Planned 1 task(s) via rule-based fallback.
+2026-08-02 14:18:06,536 [INFO] Created 'Asdfghjkl' for Rex at 09:00 (medium, 30 min).
+2026-08-02 14:18:06,536 [INFO] Created 1 task(s).
+2026-08-02 14:21:08,626 [INFO] === New request: 'Feed Rex' (base_day=2026-08-02) ===
+2026-08-02 14:21:11,526 [INFO] Gemini raw plan: [{'pet': 'Rex', 'species': 'dog', 'description': 'Feed', 'time': '08:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-02 14:21:11,526 [INFO] Planned 1 task(s) via Gemini.
+2026-08-02 14:21:11,526 [INFO] Created 'Feed' for Rex at 08:00 (medium, 30 min).
+2026-08-02 14:21:11,526 [INFO] Created 1 task(s).
+2026-08-02 14:24:03,752 [INFO] === New request: 'Walk Rex at 8am for 30 min, feed Rex at 8:10' (base_day=2026-08-02) ===
+2026-08-02 14:24:03,753 [INFO] Planned 2 task(s) via rule-based fallback.
+2026-08-02 14:24:03,753 [INFO] Created 'Walk' for Rex at 08:00 (medium, 30 min).
+2026-08-02 14:24:03,753 [INFO] Created 'Feed' for Rex at 08:10 (medium, 30 min).
+2026-08-02 14:24:03,753 [INFO] Created 2 task(s).
+2026-08-02 14:24:04,074 [INFO] === New request: 'Groom Milo at 2pm and walk Rex at 2:15pm' (base_day=2026-08-02) ===
+2026-08-02 14:24:04,075 [INFO] Planned 2 task(s) via rule-based fallback.
+2026-08-02 14:24:04,075 [INFO] Created 'Groom' for Milo at 14:00 (medium, 30 min).
+2026-08-02 14:24:04,075 [INFO] Created 'Walk' for Rex at 14:15 (medium, 30 min).
+2026-08-02 14:24:04,075 [INFO] Created 2 task(s).
+2026-08-02 14:24:04,371 [INFO] === New request: 'Feed Rex' (base_day=2026-08-02) ===
+2026-08-02 14:24:04,371 [INFO] Planned 1 task(s) via rule-based fallback.
+2026-08-02 14:24:04,371 [INFO] Created 'Feed' for Rex at 09:00 (medium, 30 min).
+2026-08-02 14:24:04,371 [INFO] Created 1 task(s).
+2026-08-02 14:24:04,694 [INFO] === New request: 'Give Rex medication at 8pm urgent' (base_day=2026-08-02) ===
+2026-08-02 14:24:04,694 [INFO] Planned 1 task(s) via rule-based fallback.
+2026-08-02 14:24:04,694 [INFO] Created 'Give Medication Urgent' for Rex at 20:00 (high, 30 min).
+2026-08-02 14:24:04,694 [INFO] Created 1 task(s).
+2026-08-02 14:24:05,015 [INFO] === New request: '' (base_day=2026-08-02) ===
+2026-08-02 14:24:05,015 [INFO] Planned 0 task(s) via rule-based fallback.
+2026-08-02 14:24:05,015 [INFO] Created 0 task(s).
+2026-08-02 14:24:05,333 [INFO] === New request: 'Walk Rex and Milo at 8am' (base_day=2026-08-02) ===
+2026-08-02 14:24:05,333 [INFO] Planned 2 task(s) via rule-based fallback.
+2026-08-02 14:24:05,333 [INFO] Created 'Walk' for Rex at 09:00 (medium, 30 min).
+2026-08-02 14:24:05,333 [INFO] Created 'Task' for Milo at 08:00 (medium, 30 min).
+2026-08-02 14:24:05,333 [INFO] Created 2 task(s).
