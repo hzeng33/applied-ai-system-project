@@ -111,3 +111,34 @@
 2026-08-02 14:24:05,333 [INFO] Created 'Walk' for Rex at 09:00 (medium, 30 min).
 2026-08-02 14:24:05,333 [INFO] Created 'Task' for Milo at 08:00 (medium, 30 min).
 2026-08-02 14:24:05,333 [INFO] Created 2 task(s).
+2026-08-06 21:05:16,320 [INFO] === New request: 'I want to schedule a vet visit for Mochi at 1pm' (base_day=2026-08-06) ===
+2026-08-06 21:05:20,324 [INFO] Gemini raw plan: [{'pet': 'Mochi', 'species': 'cat', 'description': 'Vet visit', 'time': '13:00', 'duration': 30, 'priority': 'medium', 'frequency': 'once', 'day_offset': 0}]
+2026-08-06 21:05:20,324 [INFO] Planned 1 task(s) via Gemini.
+2026-08-06 21:05:20,325 [INFO] Created 'Vet visit' for Mochi at 13:00 (medium, 30 min).
+2026-08-06 21:05:20,325 [INFO] Created 1 task(s).
+2026-08-06 21:06:24,047 [INFO] === New request: 'I want to schedule a play time for Max at 1:30 pm' (base_day=2026-08-06) ===
+2026-08-06 21:06:27,098 [INFO] Gemini raw plan: [{'pet': 'Max', 'species': 'dog', 'description': 'Play time', 'time': '13:30', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-06 21:06:27,098 [INFO] Planned 1 task(s) via Gemini.
+2026-08-06 21:06:27,099 [INFO] Created 'Play time' for Max at 13:30 (medium, 30 min).
+2026-08-06 21:06:27,099 [INFO] Created 1 task(s).
+2026-08-06 21:14:34,643 [INFO] === New request: 'Feed Mochi breakfast at 7am and give Mochi a 15 minute grooming at 9am' (base_day=2026-08-06) ===
+2026-08-06 21:14:39,505 [INFO] Gemini raw plan: [{'pet': 'Mochi', 'species': 'cat', 'description': 'Feed breakfast', 'time': '07:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}, {'pet': 'Mochi', 'species': 'cat', 'description': 'Grooming', 'time': '09:00', 'duration': 15, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-06 21:14:39,506 [INFO] Planned 2 task(s) via Gemini.
+2026-08-06 21:14:39,506 [INFO] Created 'Feed breakfast' for Mochi at 07:00 (medium, 30 min).
+2026-08-06 21:14:39,506 [INFO] Created 'Grooming' for Mochi at 09:00 (medium, 15 min).
+2026-08-06 21:14:39,506 [INFO] Created 2 task(s).
+2026-08-06 21:15:11,492 [INFO] === New request: 'Walk Rex at 8am for 30 minutes and feed Rex at 8:15' (base_day=2026-08-06) ===
+2026-08-06 21:15:15,123 [INFO] Gemini raw plan: [{'pet': 'Rex', 'species': 'dog', 'description': 'Walk Rex', 'time': '08:00', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}, {'pet': 'Rex', 'species': 'dog', 'description': 'Feed Rex', 'time': '08:15', 'duration': 30, 'priority': 'medium', 'frequency': 'daily', 'day_offset': 0}]
+2026-08-06 21:15:15,123 [INFO] Planned 2 task(s) via Gemini.
+2026-08-06 21:15:15,123 [INFO] Created new pet 'Rex' (dog).
+2026-08-06 21:15:15,124 [INFO] Created 'Walk Rex' for Rex at 08:00 (medium, 30 min).
+2026-08-06 21:15:15,124 [INFO] Created 'Feed Rex' for Rex at 08:15 (medium, 30 min).
+2026-08-06 21:15:15,124 [INFO] Created 2 task(s).
+2026-08-06 21:15:25,604 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 10:00.
+2026-08-06 21:15:37,895 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 10:00.
+2026-08-06 21:15:44,743 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 10:30.
+2026-08-06 21:15:54,059 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 10:30.
+2026-08-06 21:15:55,279 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 10:30.
+2026-08-06 21:16:19,295 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 09:30.
+2026-08-06 21:16:22,071 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 10:00.
+2026-08-06 21:16:43,945 [INFO] Moved Rex's 'Feed Rex' from 08:15 to 13:30.

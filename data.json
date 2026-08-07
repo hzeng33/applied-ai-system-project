@@ -1,90 +1,63 @@
 {
-  "owners": [
+  "name": "Peter",
+  "pets": [
     {
-      "name": "Jordan",
-      "pets": [
+      "name": "Mochi",
+      "species": "dog",
+      "tasks": [
         {
-          "name": "Mochi",
-          "species": "dog",
-          "tasks": [
-            {
-              "description": "Morning walk",
-              "time": "08:00",
-              "duration": 30,
-              "priority": "high",
-              "frequency": "daily",
-              "completed": false,
-              "due_date": "2026-07-28"
-            }
-          ]
+          "description": "Morning walk",
+          "time": "08:00",
+          "duration": 30,
+          "priority": "high",
+          "frequency": "daily",
+          "completed": false,
+          "due_date": "2026-07-28"
+        }
+      ]
+    },
+    {
+      "name": "Max",
+      "species": "dog",
+      "tasks": [
+        {
+          "description": "Vet visit",
+          "time": "13:00",
+          "duration": 90,
+          "priority": "medium",
+          "frequency": "once",
+          "completed": false,
+          "due_date": "2026-07-29"
         },
         {
-          "name": "Max",
-          "species": "dog",
-          "tasks": [
-            {
-              "description": "Vet visit",
-              "time": "13:00",
-              "duration": 90,
-              "priority": "medium",
-              "frequency": "once",
-              "completed": false,
-              "due_date": "2026-07-29"
-            },
-            {
-              "description": "Feed Max",
-              "time": "13:30",
-              "duration": 30,
-              "priority": "medium",
-              "frequency": "daily",
-              "completed": false,
-              "due_date": "2026-07-28"
-            },
-            {
-              "description": "Change Pet Name Rex",
-              "time": "09:00",
-              "duration": 30,
-              "priority": "medium",
-              "frequency": "daily",
-              "completed": false,
-              "due_date": "2026-07-28"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "name": "Peter",
-      "pets": [
+          "description": "Feed Max",
+          "time": "13:30",
+          "duration": 30,
+          "priority": "medium",
+          "frequency": "daily",
+          "completed": false,
+          "due_date": "2026-07-28"
+        },
         {
-          "name": "Surex",
-          "species": "dog",
-          "tasks": [
-            {
-              "description": "Morning walk",
-              "time": "08:00",
-              "duration": 20,
-              "priority": "medium",
-              "frequency": "daily",
-              "completed": false,
-              "due_date": "2026-07-28"
-            },
-            {
-              "description": "Feed breakfast",
-              "time": "09:30",
-              "duration": 20,
-              "priority": "high",
-              "frequency": "daily",
-              "completed": false,
-              "due_date": "2026-07-28"
-            }
-          ]
+          "description": "Change Pet Name Rex",
+          "time": "09:00",
+          "duration": 30,
+          "priority": "medium",
+          "frequency": "daily",
+          "completed": false,
+          "due_date": "2026-07-28"
         }
       ]
     },
     {
-      "name": "Sam",
-      "pets": []
+      "name": "Zenia",
+      "species": "cat",
+      "tasks": []
+    },
+    {
+      "name": "Rex",
+      "species": "dog",
+      "tasks": []
     }
   ]
 }

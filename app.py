@@ -47,7 +47,7 @@ if "owner" not in st.session_state:
 
 owner = st.session_state.owner
 
-st.title("🐾 PawPal+")
+st.title("🐾 AI PawPal")
 st.caption("A smart pet care planning assistant — plan the day, spot conflicts, care with confidence.")
 
 tab_manual, tab_agent = st.tabs(["🐾 PawPal", "🤖 AI Agent"])
